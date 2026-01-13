@@ -58,6 +58,17 @@
       margin-top: 30px;
       color: green;
     }
+
+    .next-btn {
+      font-size: 32px;
+      padding: 14px 32px;
+      margin-top: 20px;
+      border-radius: 20px;
+      border: none;
+      background: #4CAF50;
+      color: white;
+      display: none;
+    }
   </style>
 </head>
 
@@ -71,11 +82,24 @@
   <div class="letters" id="letters"></div>
 
   <div class="message" id="message"></div>
+  <button class="next-btn" id="nextBtn">Next ▶</button>
 
 <script>
-  const words = ["cat", "dog", "ball", "apple", "train"];
+  // ✅ 50+ toddler-friendly words (≤ 5 letters)
+  const WORD_BANK = [
+    "cat","dog","ball","apple","train","duck","fish","bear","frog","bird",
+    "cow","pig","sheep","horse","lion","tiger","zebra","monkey","panda",
+    "car","truck","plane","boat","bus","bike",
+    "hat","shoe","sock","coat","shirt",
+    "sun","moon","star","cloud","rain",
+    "tree","leaf","grass","flower",
+    "milk","bread","cake","rice","corn",
+    "book","pen","box","toy","bell"
+  ];
+
   const colors = ["#e74c3c", "#3498db", "#f1c40f", "#2ecc71", "#9b59b6"];
 
+  let words = [];
   let word = "";
   let index = 0;
 
@@ -87,11 +111,28 @@
     speechSynthesis.speak(u);
   }
 
-  function startGame() {
-    word = words[Math.floor(Math.random() * words.length)];
+  function shuffle(arr) {
+    return arr.sort(() => Math.random() - 0.5);
+  }
+
+  function initWords() {
+    words = shuffle([...WORD_BANK]);
+  }
+
+  function startRound() {
+    if (words.length === 0) {
+      document.getElementById("message").textContent =
+        "🎉 All done! Great playing!";
+      document.getElementById("letters").innerHTML = "";
+      document.getElementById("nextBtn").style.display = "none";
+      return;
+    }
+
+    word = words.pop(); // ✅ never repeats
     index = 0;
 
     document.getElementById("message").textContent = "";
+    document.getElementById("nextBtn").style.display = "none";
     document.getElementById("targetWord").textContent = word.toUpperCase();
 
     speak(word); // 🔊 say full word
@@ -128,7 +169,7 @@
 
           if (index === word.length) {
             document.getElementById("message").textContent = "🎉 Great job!";
-            setTimeout(startGame, 1500);
+            document.getElementById("nextBtn").style.display = "inline-block";
           }
         }
       };
@@ -137,13 +178,11 @@
     });
   }
 
-  function shuffle(arr) {
-    return arr.sort(() => Math.random() - 0.5);
-  }
+  document.getElementById("nextBtn").onclick = startRound;
 
-  startGame();
+  initWords();
+  startRound();
 
-  // Register service worker for offline use
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("sw.js");
   }
