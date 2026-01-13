@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Match the Word</title>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Spelling">
+
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 24px;
+      background: white;
+    }
+
+    h1 {
+      font-size: 36px;
+    }
+
+    .target-word {
+      font-size: 52px;
+      letter-spacing: 14px;
+      margin: 20px 0;
+    }
+
+    .progress {
+      font-size: 52px;
+      letter-spacing: 14px;
+      margin: 20px 0;
+      color: #bbb;
+    }
+
+    .letters {
+      margin-top: 30px;
+    }
+
+    .letter-btn {
+      font-size: 40px;
+      padding: 18px 26px;
+      margin: 10px;
+      border-radius: 18px;
+      border: none;
+      color: white;
+      cursor: pointer;
+    }
+
+    .letter-btn:disabled {
+      opacity: 0.4;
+    }
+
+    .message {
+      font-size: 36px;
+      margin-top: 30px;
+      color: green;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>Match the Word</h1>
+
+  <div class="target-word" id="targetWord"></div>
+  <div class="progress" id="progressWord"></div>
+
+  <div class="letters" id="letters"></div>
+
+  <div class="message" id="message"></div>
+
+<script>
+  const words = ["cat", "dog", "ball", "apple", "train"];
+  const colors = ["#e74c3c", "#3498db", "#f1c40f", "#2ecc71", "#9b59b6"];
+
+  let word = "";
+  let index = 0;
+
+  function speak(text) {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.8;
+    u.pitch = 1.2;
+    speechSynthesis.speak(u);
+  }
+
+  function startGame() {
+    word = words[Math.floor(Math.random() * words.length)];
+    index = 0;
+
+    document.getElementById("message").textContent = "";
+    document.getElementById("targetWord").textContent = word.toUpperCase();
+
+    speak(word); // 🔊 say full word
+
+    updateProgress();
+    createButtons();
+  }
+
+  function updateProgress() {
+    let display = "";
+    for (let i = 0; i < word.length; i++) {
+      display += i < index ? word[i].toUpperCase() + " " : "_ ";
+    }
+    document.getElementById("progressWord").textContent = display;
+  }
+
+  function createButtons() {
+    const container = document.getElementById("letters");
+    container.innerHTML = "";
+
+    shuffle([...word]).forEach((letter, i) => {
+      const btn = document.createElement("button");
+      btn.className = "letter-btn";
+      btn.textContent = letter.toUpperCase();
+      btn.style.backgroundColor = colors[i % colors.length];
+
+      btn.onclick = () => {
+        speak(letter); // 🔊 letter sound
+
+        if (letter === word[index]) {
+          btn.disabled = true;
+          index++;
+          updateProgress();
+
+          if (index === word.length) {
+            document.getElementById("message").textContent = "🎉 Great job!";
+            setTimeout(startGame, 1500);
+          }
+        }
+      };
+
+      container.appendChild(btn);
+    });
+  }
+
+  function shuffle(arr) {
+    return arr.sort(() => Math.random() - 0.5);
+  }
+
+  startGame();
+
+  // Register service worker for offline use
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js");
+  }
+</script>
+
+</body>
+</html>
